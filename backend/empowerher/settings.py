@@ -139,10 +139,10 @@ OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'
 
 # AI Models configuration
 AI_MODELS = {
-    'chat': 'meta-llama/llama-3.1-8b-instruct:free',
-    'analysis': 'mistralai/mistral-7b-instruct:free',
-    'food_vision': 'google/gemini-flash-1.5',
-    'report': 'meta-llama/llama-3.1-8b-instruct:free',
+    'chat': 'openrouter/free',
+    'analysis': 'openrouter/free',
+    'food_vision': 'google/gemini-2.0-flash-lite-preview-02-05:free',
+    'report': 'openrouter/free',
 }
 
 

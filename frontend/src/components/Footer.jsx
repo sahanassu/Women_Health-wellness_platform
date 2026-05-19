@@ -53,8 +53,8 @@ const Footer = () => {
               </div>
               <p className="text-gray-400 text-sm">
                 MCA Department<br />
-                Engineering College<br />
-                Bengaluru, India
+                KLS GIT College<br />
+                Belagavi, India
               </p>
             </div>
           </div>

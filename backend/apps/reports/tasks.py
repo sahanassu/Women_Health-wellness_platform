@@ -7,6 +7,7 @@ from .models import HealthReport
 
 @shared_task
 def generate_pdf_report(report_id):
+    report = None
     try:
         report = HealthReport.objects.get(id=report_id)
         report.status = 'processing'
@@ -52,6 +53,7 @@ def generate_pdf_report(report_id):
         return f"Report {report_id} generated successfully"
         
     except Exception as e:
-        report.status = 'failed'
-        report.save()
+        if report is not None:
+            report.status = 'failed'
+            report.save()
         raise e
