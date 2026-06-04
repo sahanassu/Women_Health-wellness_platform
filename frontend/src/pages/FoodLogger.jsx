@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import api from '../api/axios'
 
 const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY
+const GOOGLE_AI_KEY = import.meta.env.VITE_GOOGLE_AI_KEY
 
 export default function FoodLogger() {
   const [activeTab, setActiveTab] = useState('search')
@@ -105,24 +106,151 @@ export default function FoodLogger() {
   }
 
   // ── OPENROUTER PHOTO DETECTION ──
+  // Vision-capable models to try in order (primary + fallback)
+  const VISION_MODELS = [
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-nano-12b-v2-vl:free',
+    'anthropic/claude-3-haiku',
+  ]
+
   const handleImageSelect = (e) => {
     const file = e.target.files[0]
     if (!file) return
     setDetectedFoods([])
     setPhotoError('')
     setSelectedImage(URL.createObjectURL(file))
-    const reader = new FileReader()
-    reader.onloadend = () => setImageBase64(reader.result.split(',')[1])
-    reader.readAsDataURL(file)
+
+    // Compress image to reduce base64 size (max 1024px, JPEG quality 0.7)
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      const MAX = 1024
+      let w = img.width, h = img.height
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX }
+        else { w = Math.round(w * MAX / h); h = MAX }
+      }
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, w, h)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7)
+      setImageBase64(dataUrl.split(',')[1])
+    }
+    img.onerror = () => {
+      // Fallback to raw file read if Image fails
+      const reader = new FileReader()
+      reader.onloadend = () => setImageBase64(reader.result.split(',')[1])
+      reader.readAsDataURL(file)
+    }
+    img.src = URL.createObjectURL(file)
   }
 
-  const analyzeWithOpenRouter = async () => {
+  const tryModelWithImage = async (model, apiKey, prompt, base64Data) => {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': window.location.origin,
+        'X-Title': 'EmpowerHer'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1000,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${base64Data}`
+                }
+              }
+            ]
+          }
+        ]
+      })
+    })
+
+    if (!res.ok) {
+      let errorDetail = `HTTP ${res.status}: ${res.statusText}`
+      try {
+        const errorData = await res.json()
+        if (errorData.error?.message) errorDetail = errorData.error.message
+      } catch (e) { /* not JSON */ }
+      throw new Error(`[${model}] ${errorDetail}`)
+    }
+
+    const data = await res.json()
+
+    if (data.error) {
+      throw new Error(`[${model}] ${data.error.message || data.error.code || 'Unknown API error'}`)
+    }
+
+    const text = data.choices?.[0]?.message?.content || ''
+    if (!text?.trim()) {
+      throw new Error(`[${model}] Empty response`)
+    }
+
+    return text
+  }
+
+  const analyzeWithGoogle = async (apiKey, prompt, base64Data) => {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: "image/jpeg",
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.1,
+        }
+      })
+    })
+
+    if (!res.ok) {
+      let errorDetail = `HTTP ${res.status}: ${res.statusText}`
+      try {
+        const errorData = await res.json()
+        if (errorData.error?.message) errorDetail = errorData.error.message
+      } catch (e) { /* not JSON */ }
+      throw new Error(`[Google Gemini] ${errorDetail}`)
+    }
+
+    const data = await res.json()
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || ''
+    
+    if (!text?.trim()) {
+      throw new Error(`[Google Gemini] Empty response`)
+    }
+
+    return text
+  }
+
+  const analyzeFoodImage = async () => {
     if (!imageBase64) return
     
-    // Validate API key exists
-    const apiKey = OPENROUTER_API_KEY?.trim()
-    if (!apiKey || apiKey === 'your_openrouter_api_key_here' || apiKey.startsWith('VITE_')) {
-      setPhotoError('OpenRouter API key is not configured. Please add VITE_OPENROUTER_API_KEY to your .env.local file and restart the development server.')
+    const googleKey = GOOGLE_AI_KEY?.trim()
+    const openRouterKey = OPENROUTER_API_KEY?.trim()
+    
+    if ((!googleKey || googleKey.startsWith('VITE_')) && (!openRouterKey || openRouterKey === 'your_openrouter_api_key_here' || openRouterKey.startsWith('VITE_'))) {
+      setPhotoError('No API key configured. Please add VITE_GOOGLE_AI_KEY or VITE_OPENROUTER_API_KEY to your .env file.')
       return
     }
     
@@ -137,72 +265,37 @@ Example format:
 Return the JSON array ONLY, no markdown, no explanations, no code blocks.`
     
     try {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-          'HTTP-Referer': 'http://localhost:3001',
-          'X-Title': 'EmpowerHer'
-        },
-        body: JSON.stringify({
-          model: "anthropic/claude-3-haiku", // Vision-capable model on OpenRouter
-          max_tokens: 1000,
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: prompt },
-                {
-                  type: "image_url",
-                  image_url: {
-                    url: `data:image/jpeg;base64,${imageBase64}`
-                  }
-                }
-              ]
-            }
-          ]
-        })
-      })
-      
-      // Check HTTP status
-      if (!res.ok) {
-        let errorDetail = `HTTP ${res.status}: ${res.statusText}`
+      // Try Google Gemini first if key exists, then fallback to OpenRouter models
+      let text = null
+      let lastError = null
+
+      if (googleKey && !googleKey.startsWith('VITE_')) {
         try {
-          const errorData = await res.json()
-          if (errorData.error?.message) {
-            errorDetail = errorData.error.message
+          console.log('Trying Google Gemini API directly...')
+          text = await analyzeWithGoogle(googleKey, prompt, imageBase64)
+          console.log('Success with Google Gemini')
+        } catch (err) {
+          console.warn('Google Gemini failed:', err.message)
+          lastError = err
+        }
+      }
+
+      if (!text && openRouterKey && !openRouterKey.startsWith('VITE_')) {
+        for (const model of VISION_MODELS) {
+          try {
+            console.log(`Trying model: ${model}`)
+            text = await tryModelWithImage(model, openRouterKey, prompt, imageBase64)
+            console.log(`Success with model: ${model}`)
+            break
+          } catch (modelErr) {
+            console.warn(`Model ${model} failed:`, modelErr.message)
+            lastError = modelErr
           }
-        } catch (e) {
-          // Response wasn't JSON
-        }
-        throw new Error(errorDetail)
-      }
-      
-      const data = await res.json()
-      
-      // Check for API error response
-      if (data.error) {
-        const errorMsg = data.error.message || data.error.code || 'Unknown API error'
-        console.error('API Error Details:', { error: data.error, fullResponse: data })
-        
-        // Provide helpful messages based on error type
-        if (errorMsg.includes('authentication') || errorMsg.includes('401') || errorMsg.includes('API key')) {
-          throw new Error('Authentication failed. Please check your OpenRouter API key in .env.local')
-        } else if (errorMsg.includes('vision') || errorMsg.includes('model') || errorMsg.includes('does not support')) {
-          throw new Error('Image analysis not supported by this model. Try again or check model availability.')
-        } else if (errorMsg.includes('rate') || errorMsg.includes('quota')) {
-          throw new Error('API rate limit exceeded. Please wait a moment and try again.')
-        } else {
-          throw new Error(`API Error: ${errorMsg}`)
         }
       }
-      
-      let text = data.choices?.[0]?.message?.content || ''
-      
-      // Validate response is not empty
-      if (!text || !text.trim()) {
-        throw new Error('Empty response from AI - no food items detected')
+
+      if (!text) {
+        throw lastError || new Error('All vision models failed')
       }
       
       // Extract JSON array from response - handle markdown code blocks and whitespace
@@ -219,7 +312,6 @@ Return the JSON array ONLY, no markdown, no explanations, no code blocks.`
       // If still not found, log debug info and throw error
       if (!jsonMatch) {
         console.error('Response text:', text);
-        console.error('Response full data:', data);
         throw new Error('No JSON array found in response. Please ensure the image shows food items clearly.')
       }
       
@@ -240,16 +332,17 @@ Return the JSON array ONLY, no markdown, no explanations, no code blocks.`
         throw new Error('Response is not a JSON array')
       }
       
-      // Validate array items have required fields
-      if (foods.length > 0) {
-        const requiredFields = ['name', 'calories', 'protein', 'carb', 'fat']
-        for (const food of foods) {
-          for (const field of requiredFields) {
-            if (!(field in food)) {
-              throw new Error(`Missing required field: ${field}`)
-            }
-          }
-        }
+      // Normalize field names and validate
+      foods = foods.map(food => ({
+        name: food.name || food.dish || 'Unknown',
+        calories: Number(food.calories || food.calories_kcal || 0),
+        protein: Number(food.protein || food.protein_g || 0),
+        carb: Number(food.carb || food.carbs || food.carb_g || 0),
+        fat: Number(food.fat || food.fat_g || 0),
+      }))
+      
+      if (foods.length === 0) {
+        throw new Error('No food items detected in the image')
       }
       
       setDetectedFoods(foods)
@@ -257,20 +350,17 @@ Return the JSON array ONLY, no markdown, no explanations, no code blocks.`
       const errorMsg = err.message || 'Unknown error occurred'
       console.error('Photo analysis error:', err)
       
-      if (errorMsg.includes('Authentication')) {
-        setPhotoError(errorMsg)
-      } else if (errorMsg.includes('rate') || errorMsg.includes('quota')) {
-        setPhotoError('API limit reached. Please wait a moment and try again.')
-      } else if (errorMsg.includes('Image analysis not supported') || errorMsg.includes('vision') || errorMsg.includes('model')) {
-        setPhotoError('Image analysis temporarily unavailable. Please try again later.')
+      if (errorMsg.includes('Authentication') || errorMsg.includes('401') || errorMsg.includes('API key')) {
+        setPhotoError('Authentication failed. Please check your OpenRouter API key.')
+      } else if (errorMsg.includes('rate') || errorMsg.includes('quota') || errorMsg.includes('429')) {
+        setPhotoError('API rate limit reached. Please wait a moment and try again.')
       } else if (errorMsg.includes('JSON') || errorMsg.includes('parse') || errorMsg.includes('array')) {
         setPhotoError('Could not parse AI response. Please try again with a clearer food image.')
       } else if (errorMsg.includes('Empty response') || errorMsg.includes('No food items')) {
         setPhotoError('No food items detected. Please try again with a clearer food image.')
-      } else if (errorMsg.includes('HTTP')) {
-        setPhotoError('Connection error. Please check your internet and try again.')
       } else {
-        setPhotoError('Could not analyze the image. Make sure it shows food clearly and try again.')
+        // Show the actual error for easier debugging
+        setPhotoError(`Analysis failed: ${errorMsg.length > 150 ? errorMsg.substring(0, 150) + '...' : errorMsg}`)
       }
     } finally {
       setAnalyzing(false)
@@ -396,7 +486,7 @@ Return the JSON array ONLY, no markdown, no explanations, no code blocks.`
                     {selectedImage && (
                       <div className="flex gap-3">
                         <button
-                          onClick={analyzeWithOpenRouter}
+                          onClick={analyzeFoodImage}
                           disabled={analyzing}
                           className="flex-1 bg-rose-500 text-white py-2.5 rounded-lg font-medium hover:bg-rose-600 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                         >

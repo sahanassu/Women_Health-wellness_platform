@@ -1,3 +1,4 @@
 from django.contrib import admin
 
-# Register your models here.
+# AI Service currently has no models.
+# Chat logs can be added here in the future.

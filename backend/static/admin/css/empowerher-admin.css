@@ -1,0 +1,284 @@
+/* ============================================================
+   EmpowerHer Healthcare Admin Theme
+   ============================================================ */
+
+:root {
+    --eh-purple: #7c3aed;
+    --eh-purple-light: #ede9fe;
+    --eh-pink: #ec4899;
+    --eh-pink-light: #fce7f3;
+    --eh-blue: #3b82f6;
+    --eh-blue-light: #dbeafe;
+    --eh-teal: #14b8a6;
+    --eh-teal-light: #ccfbf1;
+    --eh-orange: #f59e0b;
+    --eh-orange-light: #fef3c7;
+    --eh-green: #22c55e;
+    --eh-green-light: #dcfce7;
+    --eh-rose: #f43f5e;
+    --eh-rose-light: #ffe4e6;
+    --eh-indigo: #6366f1;
+    --eh-indigo-light: #e0e7ff;
+    --eh-bg: #f8f7ff;
+    --eh-card-bg: #ffffff;
+    --eh-text: #1e293b;
+    --eh-text-secondary: #64748b;
+    --eh-border: #e2e8f0;
+    --eh-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --eh-shadow-hover: 0 10px 25px rgba(124,58,237,0.12), 0 4px 10px rgba(0,0,0,0.06);
+    --eh-radius: 12px;
+}
+
+/* Dark mode overrides */
+[data-bs-theme="dark"],
+.dark-mode {
+    --eh-bg: #0f0a1a;
+    --eh-card-bg: #1e1533;
+    --eh-text: #e2e8f0;
+    --eh-text-secondary: #94a3b8;
+    --eh-border: #2d2545;
+    --eh-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --eh-shadow-hover: 0 10px 25px rgba(124,58,237,0.25);
+    --eh-purple-light: rgba(124,58,237,0.15);
+    --eh-pink-light: rgba(236,72,153,0.15);
+    --eh-blue-light: rgba(59,130,246,0.15);
+    --eh-teal-light: rgba(20,184,166,0.15);
+    --eh-orange-light: rgba(245,158,11,0.15);
+    --eh-green-light: rgba(34,197,94,0.15);
+    --eh-rose-light: rgba(244,63,94,0.15);
+    --eh-indigo-light: rgba(99,102,241,0.15);
+}
+
+/* ---- Welcome Banner ---- */
+.eh-welcome-banner {
+    background: linear-gradient(135deg, var(--eh-purple), var(--eh-pink));
+    border-radius: var(--eh-radius);
+    padding: 24px 30px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+}
+.eh-welcome-content { display: flex; align-items: center; gap: 18px; }
+.eh-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+}
+.eh-welcome-text h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
+.eh-welcome-text p { margin: 0; font-size: 14px; opacity: 0.85; }
+.eh-date { font-size: 14px; opacity: 0.85; background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 8px; }
+
+/* ---- Section Titles ---- */
+.eh-section-title {
+    font-size: 16px; font-weight: 700;
+    color: var(--eh-text);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--eh-purple-light);
+}
+.eh-section-title i { color: var(--eh-purple); font-size: 18px; }
+
+/* ---- Analytics Cards Grid ---- */
+.eh-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+}
+.eh-stat-card {
+    background: var(--eh-card-bg);
+    border-radius: var(--eh-radius);
+    padding: 22px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--eh-shadow);
+    border: 1px solid var(--eh-border);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+.eh-stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 4px 0 0 4px;
+}
+.eh-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--eh-shadow-hover);
+}
+.eh-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+.eh-card-info { display: flex; flex-direction: column; }
+.eh-card-number { font-size: 28px; font-weight: 800; line-height: 1.1; color: var(--eh-text); }
+.eh-card-label { font-size: 12px; color: var(--eh-text-secondary); margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Card color variants */
+.eh-card-purple::before { background: var(--eh-purple); }
+.eh-card-purple .eh-card-icon { background: var(--eh-purple-light); color: var(--eh-purple); }
+.eh-card-green::before { background: var(--eh-green); }
+.eh-card-green .eh-card-icon { background: var(--eh-green-light); color: var(--eh-green); }
+.eh-card-blue::before { background: var(--eh-blue); }
+.eh-card-blue .eh-card-icon { background: var(--eh-blue-light); color: var(--eh-blue); }
+.eh-card-pink::before { background: var(--eh-pink); }
+.eh-card-pink .eh-card-icon { background: var(--eh-pink-light); color: var(--eh-pink); }
+.eh-card-rose::before { background: var(--eh-rose); }
+.eh-card-rose .eh-card-icon { background: var(--eh-rose-light); color: var(--eh-rose); }
+.eh-card-orange::before { background: var(--eh-orange); }
+.eh-card-orange .eh-card-icon { background: var(--eh-orange-light); color: var(--eh-orange); }
+.eh-card-teal::before { background: var(--eh-teal); }
+.eh-card-teal .eh-card-icon { background: var(--eh-teal-light); color: var(--eh-teal); }
+.eh-card-indigo::before { background: var(--eh-indigo); }
+.eh-card-indigo .eh-card-icon { background: var(--eh-indigo-light); color: var(--eh-indigo); }
+
+/* ---- Charts Grid ---- */
+.eh-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+.eh-chart-card {
+    background: var(--eh-card-bg);
+    border-radius: var(--eh-radius);
+    border: 1px solid var(--eh-border);
+    box-shadow: var(--eh-shadow);
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+}
+.eh-chart-card:hover { box-shadow: var(--eh-shadow-hover); }
+.eh-chart-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--eh-border);
+}
+.eh-chart-header h3 {
+    margin: 0; font-size: 14px; font-weight: 600;
+    color: var(--eh-text);
+    display: flex; align-items: center; gap: 8px;
+}
+.eh-chart-header h3 i { color: var(--eh-purple); }
+.eh-chart-body { padding: 20px; height: 280px; }
+
+/* ---- Quick Actions ---- */
+.eh-quick-actions {
+    display: flex; gap: 14px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+.eh-action-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none !important;
+    color: #fff !important;
+    transition: all 0.3s;
+    box-shadow: var(--eh-shadow);
+}
+.eh-action-btn:hover { transform: translateY(-2px); box-shadow: var(--eh-shadow-hover); filter: brightness(1.1); }
+.eh-action-btn i { font-size: 16px; }
+.eh-action-purple { background: linear-gradient(135deg, #7c3aed, #9333ea); }
+.eh-action-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.eh-action-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
+.eh-action-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+
+/* ---- Activity Section ---- */
+.eh-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+.eh-activity-card {
+    background: var(--eh-card-bg);
+    border-radius: var(--eh-radius);
+    border: 1px solid var(--eh-border);
+    box-shadow: var(--eh-shadow);
+    overflow: hidden;
+}
+.eh-activity-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--eh-border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.eh-activity-header h3 {
+    margin: 0; font-size: 14px; font-weight: 600;
+    color: var(--eh-text);
+    display: flex; align-items: center; gap: 8px;
+}
+.eh-activity-header h3 i { color: var(--eh-purple); }
+.eh-view-all {
+    font-size: 12px; font-weight: 600;
+    color: var(--eh-purple) !important;
+    text-decoration: none !important;
+}
+.eh-view-all:hover { text-decoration: underline !important; }
+.eh-table-wrap { overflow-x: auto; }
+.eh-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.eh-table th {
+    padding: 10px 16px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--eh-text-secondary);
+    text-align: left;
+    background: var(--eh-purple-light);
+}
+.eh-table td {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--eh-text);
+    border-bottom: 1px solid var(--eh-border);
+}
+.eh-table tbody tr:hover { background: var(--eh-purple-light); }
+.eh-user-cell { display: flex; align-items: center; gap: 8px; }
+.eh-mini-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--eh-purple), var(--eh-pink));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.eh-empty { text-align: center; color: var(--eh-text-secondary); padding: 30px !important; }
+
+/* ---- Status Badges ---- */
+.eh-badge {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+}
+.eh-badge-success { background: var(--eh-green-light); color: var(--eh-green); }
+.eh-badge-danger { background: var(--eh-rose-light); color: var(--eh-rose); }
+.eh-badge-warning { background: var(--eh-orange-light); color: var(--eh-orange); }
+.eh-badge-info { background: var(--eh-blue-light); color: var(--eh-blue); }
+
+/* ---- Responsive ---- */
+@media (max-width: 1200px) {
+    .eh-cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .eh-cards-grid { grid-template-columns: 1fr; }
+    .eh-charts-grid { grid-template-columns: 1fr; }
+    .eh-activity-grid { grid-template-columns: 1fr; }
+    .eh-welcome-banner { flex-direction: column; text-align: center; }
+    .eh-welcome-content { flex-direction: column; }
+    .eh-quick-actions { flex-direction: column; }
+}
+
+/* ---- Jazzmin global overrides ---- */
+.content-wrapper { background: var(--eh-bg) !important; }
+.main-footer { border-top-color: var(--eh-border) !important; }

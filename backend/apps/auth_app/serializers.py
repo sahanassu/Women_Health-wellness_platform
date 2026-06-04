@@ -29,7 +29,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'created_at')
 
 class DashboardSerializer(serializers.Serializer):
-    latest_cycle = serializers.DictField(read_only=True)
-    today_mood = serializers.DictField(read_only=True)
+    latest_cycle = serializers.DictField(read_only=True, allow_null=True)
+    today_mood = serializers.DictField(read_only=True, allow_null=True)
     schemes_count = serializers.IntegerField(read_only=True)
     today_calories = serializers.FloatField(read_only=True)

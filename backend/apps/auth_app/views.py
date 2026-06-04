@@ -9,7 +9,7 @@ from apps.cycles.models import CycleLog
 from apps.mental.models import MoodLog
 from apps.fitness.models import MealLog
 from apps.schemes.models import GovernmentScheme
-from datetime import date
+from datetime import date, timedelta
 
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
@@ -83,11 +83,23 @@ def dashboard(request):
     
     # Latest cycle
     latest_cycle = CycleLog.objects.filter(user=profile).first()
-    cycle_data = {
-        'start_date': latest_cycle.start_date if latest_cycle else None,
-        'flow_level': latest_cycle.flow_level if latest_cycle else None,
-        'cramp_score': latest_cycle.cramp_score if latest_cycle else None,
-    } if latest_cycle else None
+    cycle_data = None
+    if latest_cycle:
+        # Compute next period prediction using average cycle length
+        cycles_with_length = CycleLog.objects.filter(user=profile, cycle_length__isnull=False)[:3]
+        if cycles_with_length:
+            avg_length = sum(c.cycle_length for c in cycles_with_length) // len(cycles_with_length)
+        else:
+            avg_length = 28  # default fallback
+        next_period = latest_cycle.start_date + timedelta(days=avg_length)
+        days_until = (next_period - date.today()).days
+        cycle_data = {
+            'start_date': latest_cycle.start_date,
+            'flow_level': latest_cycle.flow_level,
+            'cramp_score': latest_cycle.cramp_score,
+            'next_period_date': str(next_period),
+            'days_until_period': days_until,
+        }
     
     # Today's mood
     today_mood = MoodLog.objects.filter(user=profile, date=date.today()).first()

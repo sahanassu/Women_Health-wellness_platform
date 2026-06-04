@@ -1,0 +1,437 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+<!-- ============================================================== -->
+<!-- EMPOWERHER HEALTHCARE DASHBOARD                                 -->
+<!-- ============================================================== -->
+
+<!-- Welcome Banner -->
+<div class="eh-welcome-banner">
+    <div class="eh-welcome-content">
+        <div class="eh-avatar">
+            {{ admin_name|make_list|first|upper }}
+        </div>
+        <div class="eh-welcome-text">
+            <h2>Welcome back, {{ admin_name }}!</h2>
+            <p>Here's your healthcare platform overview</p>
+        </div>
+    </div>
+    <div class="eh-welcome-actions">
+        <span class="eh-date" id="eh-current-date"></span>
+    </div>
+</div>
+
+<!-- Analytics Cards -->
+<div class="eh-section-title">
+    <i class="fas fa-chart-line"></i> Platform Overview
+</div>
+<div class="eh-cards-grid">
+    <div class="eh-stat-card eh-card-purple">
+        <div class="eh-card-icon"><i class="fas fa-users"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_users }}</span>
+            <span class="eh-card-label">Total Users</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-green">
+        <div class="eh-card-icon"><i class="fas fa-user-check"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ active_users }}</span>
+            <span class="eh-card-label">Active Users (30d)</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-blue">
+        <div class="eh-card-icon"><i class="fas fa-file-medical"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_reports }}</span>
+            <span class="eh-card-label">Health Reports</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-pink">
+        <div class="eh-card-icon"><i class="fas fa-baby"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_pregnancy_logs }}</span>
+            <span class="eh-card-label">Pregnancy Logs</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-rose">
+        <div class="eh-card-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_cycle_logs }}</span>
+            <span class="eh-card-label">Cycle Logs</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-orange">
+        <div class="eh-card-icon"><i class="fas fa-utensils"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_fitness_logs }}</span>
+            <span class="eh-card-label">Nutrition Logs</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-teal">
+        <div class="eh-card-icon"><i class="fas fa-smile"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_mood_entries }}</span>
+            <span class="eh-card-label">Mood Entries</span>
+        </div>
+    </div>
+    <div class="eh-stat-card eh-card-indigo">
+        <div class="eh-card-icon"><i class="fas fa-landmark"></i></div>
+        <div class="eh-card-info">
+            <span class="eh-card-number">{{ total_schemes }}</span>
+            <span class="eh-card-label">Govt Schemes</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="eh-section-title">
+    <i class="fas fa-chart-bar"></i> Analytics & Trends
+</div>
+<div class="eh-charts-grid">
+    <div class="eh-chart-card">
+        <div class="eh-chart-header">
+            <h3><i class="fas fa-user-plus"></i> Monthly User Registrations</h3>
+        </div>
+        <div class="eh-chart-body">
+            <canvas id="registrationChart"></canvas>
+        </div>
+    </div>
+    <div class="eh-chart-card">
+        <div class="eh-chart-header">
+            <h3><i class="fas fa-heart"></i> Mood Tracking Analytics</h3>
+        </div>
+        <div class="eh-chart-body">
+            <canvas id="moodChart"></canvas>
+        </div>
+    </div>
+    <div class="eh-chart-card">
+        <div class="eh-chart-header">
+            <h3><i class="fas fa-apple-alt"></i> Nutrition Tracking</h3>
+        </div>
+        <div class="eh-chart-body">
+            <canvas id="nutritionChart"></canvas>
+        </div>
+    </div>
+    <div class="eh-chart-card">
+        <div class="eh-chart-header">
+            <h3><i class="fas fa-file-medical-alt"></i> Health Report Trends</h3>
+        </div>
+        <div class="eh-chart-body">
+            <canvas id="reportChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="eh-section-title">
+    <i class="fas fa-bolt"></i> Quick Actions
+</div>
+<div class="eh-quick-actions">
+    <a href="{% url 'empowerher_admin:auth_user_add' %}" class="eh-action-btn eh-action-purple">
+        <i class="fas fa-user-plus"></i>
+        <span>Add User</span>
+    </a>
+    <a href="{% url 'empowerher_admin:reports_healthreport_changelist' %}" class="eh-action-btn eh-action-blue">
+        <i class="fas fa-file-medical"></i>
+        <span>View Reports</span>
+    </a>
+    <a href="{% url 'empowerher_admin:schemes_governmentscheme_add' %}" class="eh-action-btn eh-action-pink">
+        <i class="fas fa-landmark"></i>
+        <span>Add Scheme</span>
+    </a>
+    <a href="{% url 'empowerher_admin:auth_user_changelist' %}" class="eh-action-btn eh-action-teal">
+        <i class="fas fa-users-cog"></i>
+        <span>Manage Users</span>
+    </a>
+</div>
+
+<!-- Recent Activity Tables -->
+<div class="eh-section-title">
+    <i class="fas fa-clock"></i> Recent Activity
+</div>
+<div class="eh-activity-grid">
+    <div class="eh-activity-card">
+        <div class="eh-activity-header">
+            <h3><i class="fas fa-user-plus"></i> Recent Users</h3>
+            <a href="{% url 'empowerher_admin:auth_user_changelist' %}" class="eh-view-all">View All →</a>
+        </div>
+        <div class="eh-table-wrap">
+            <table class="eh-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in recent_users %}
+                    <tr>
+                        <td>
+                            <div class="eh-user-cell">
+                                <div class="eh-mini-avatar">{{ user.username|make_list|first|upper }}</div>
+                                {{ user.username }}
+                            </div>
+                        </td>
+                        <td>{{ user.email|default:"-" }}</td>
+                        <td>{{ user.date_joined|timesince }} ago</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="eh-badge eh-badge-success">Active</span>
+                            {% else %}
+                            <span class="eh-badge eh-badge-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="eh-empty">No users yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="eh-activity-card">
+        <div class="eh-activity-header">
+            <h3><i class="fas fa-file-medical"></i> Recent Health Reports</h3>
+            <a href="{% url 'empowerher_admin:reports_healthreport_changelist' %}" class="eh-view-all">View All →</a>
+        </div>
+        <div class="eh-table-wrap">
+            <table class="eh-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Month</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in recent_reports %}
+                    <tr>
+                        <td>{{ report.user.user.username }}</td>
+                        <td>{{ report.report_month|date:"M Y" }}</td>
+                        <td>
+                            {% if report.status == 'ready' %}
+                            <span class="eh-badge eh-badge-success">Ready</span>
+                            {% elif report.status == 'pending' %}
+                            <span class="eh-badge eh-badge-warning">Pending</span>
+                            {% elif report.status == 'processing' %}
+                            <span class="eh-badge eh-badge-info">Processing</span>
+                            {% else %}
+                            <span class="eh-badge eh-badge-danger">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ report.created_at|timesince }} ago</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="eh-empty">No reports yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Preserve the default app list below dashboard -->
+<div class="eh-section-title" style="margin-top: 30px;">
+    <i class="fas fa-th-large"></i> Application Models
+</div>
+{{ block.super }}
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // Display current date
+    const dateEl = document.getElementById('eh-current-date');
+    if (dateEl) {
+        const now = new Date();
+        dateEl.textContent = now.toLocaleDateString('en-IN', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    }
+
+    // ---- Color palette ----
+    const purple = 'rgba(124, 58, 237, 1)';
+    const purpleLight = 'rgba(124, 58, 237, 0.15)';
+    const pink = 'rgba(236, 72, 153, 1)';
+    const pinkLight = 'rgba(236, 72, 153, 0.15)';
+    const blue = 'rgba(59, 130, 246, 1)';
+    const blueLight = 'rgba(59, 130, 246, 0.15)';
+    const teal = 'rgba(20, 184, 166, 1)';
+    const tealLight = 'rgba(20, 184, 166, 0.15)';
+
+    // ---- Common chart options ----
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(30, 20, 50, 0.9)',
+                titleColor: '#fff',
+                bodyColor: '#e2e8f0',
+                borderColor: purple,
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 12,
+                titleFont: { size: 13, weight: 'bold' },
+                bodyFont: { size: 12 }
+            }
+        },
+        scales: {
+            x: {
+                grid: { display: false },
+                ticks: { color: '#94a3b8', font: { size: 11 } }
+            },
+            y: {
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: { color: '#94a3b8', font: { size: 11 } },
+                beginAtZero: true
+            }
+        }
+    };
+
+    // ---- 1. Monthly User Registrations (Bar) ----
+    const regLabels = {{ reg_labels|safe }};
+    const regData = {{ reg_data|safe }};
+    new Chart(document.getElementById('registrationChart'), {
+        type: 'bar',
+        data: {
+            labels: regLabels.length ? regLabels : ['No data'],
+            datasets: [{
+                label: 'New Users',
+                data: regData.length ? regData : [0],
+                backgroundColor: function(ctx) {
+                    const chart = ctx.chart;
+                    const {ctx: c, chartArea} = chart;
+                    if (!chartArea) return purple;
+                    const gradient = c.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                    gradient.addColorStop(0, 'rgba(124, 58, 237, 0.4)');
+                    gradient.addColorStop(1, 'rgba(236, 72, 153, 0.8)');
+                    return gradient;
+                },
+                borderColor: purple,
+                borderWidth: 1,
+                borderRadius: 6,
+                borderSkipped: false,
+                barThickness: 28
+            }]
+        },
+        options: commonOptions
+    });
+
+    // ---- 2. Mood Tracking (Line) ----
+    const moodLabels = {{ mood_labels|safe }};
+    const moodData = {{ mood_data|safe }};
+    new Chart(document.getElementById('moodChart'), {
+        type: 'line',
+        data: {
+            labels: moodLabels.length ? moodLabels : ['No data'],
+            datasets: [{
+                label: 'Avg Mood Score',
+                data: moodData.length ? moodData : [0],
+                borderColor: pink,
+                backgroundColor: pinkLight,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: pink,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                ...commonOptions.scales,
+                y: {
+                    ...commonOptions.scales.y,
+                    max: 10,
+                    min: 0
+                }
+            }
+        }
+    });
+
+    // ---- 3. Nutrition Tracking (Doughnut) ----
+    const nutritionLabels = {{ nutrition_labels|safe }};
+    const nutritionData = {{ nutrition_data|safe }};
+    const doughnutColors = [
+        'rgba(124, 58, 237, 0.8)',
+        'rgba(236, 72, 153, 0.8)',
+        'rgba(59, 130, 246, 0.8)',
+        'rgba(20, 184, 166, 0.8)',
+        'rgba(245, 158, 11, 0.8)',
+        'rgba(99, 102, 241, 0.8)',
+        'rgba(244, 63, 94, 0.8)',
+        'rgba(34, 197, 94, 0.8)',
+        'rgba(168, 85, 247, 0.8)',
+        'rgba(14, 165, 233, 0.8)',
+        'rgba(251, 146, 60, 0.8)',
+        'rgba(139, 92, 246, 0.8)'
+    ];
+    new Chart(document.getElementById('nutritionChart'), {
+        type: 'doughnut',
+        data: {
+            labels: nutritionLabels.length ? nutritionLabels : ['No data'],
+            datasets: [{
+                label: 'Avg Calories',
+                data: nutritionData.length ? nutritionData : [1],
+                backgroundColor: doughnutColors.slice(0, nutritionLabels.length || 1),
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 2,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8',
+                        padding: 12,
+                        usePointStyle: true,
+                        font: { size: 11 }
+                    }
+                },
+                tooltip: commonOptions.plugins.tooltip
+            }
+        }
+    });
+
+    // ---- 4. Health Report Trends (Line) ----
+    const reportLabels = {{ report_labels|safe }};
+    const reportData = {{ report_data|safe }};
+    new Chart(document.getElementById('reportChart'), {
+        type: 'line',
+        data: {
+            labels: reportLabels.length ? reportLabels : ['No data'],
+            datasets: [{
+                label: 'Reports Generated',
+                data: reportData.length ? reportData : [0],
+                borderColor: blue,
+                backgroundColor: blueLight,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: blue,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 8
+            }]
+        },
+        options: commonOptions
+    });
+
+});
+</script>
+{% endblock %}

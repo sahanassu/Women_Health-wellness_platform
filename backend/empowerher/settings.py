@@ -37,6 +37,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -141,7 +142,7 @@ OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'
 AI_MODELS = {
     'chat': 'openrouter/free',
     'analysis': 'openrouter/free',
-    'food_vision': 'google/gemini-2.0-flash-lite-preview-02-05:free',
+    'food_vision': 'google/gemma-4-26b-a4b-it:free',
     'report': 'openrouter/free',
 }
 
@@ -170,19 +171,148 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
-USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# =============================================================================
+# JAZZMIN ADMIN THEME CONFIGURATION
+# =============================================================================
+
+JAZZMIN_SETTINGS = {
+    # Window / tab title
+    "site_title": "EmpowerHer Admin",
+    # Brand text in sidebar header
+    "site_header": "EmpowerHer",
+    # Brand text on login page
+    "site_brand": "EmpowerHer",
+    # Welcome message on login
+    "welcome_sign": "Welcome to EmpowerHer Dashboard",
+    # Copyright footer
+    "copyright": "EmpowerHer Healthcare Platform",
+
+    # Search bar
+    "search_model": ["auth.User", "auth_app.UserProfile"],
+
+    # Top menu links
+    "topmenu_links": [
+        {"name": "Dashboard", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "API Docs", "url": "/api/auth/", "new_window": True},
+        {"app": "auth"},
+    ],
+
+    # Sidebar
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "hide_apps": [],
+    "hide_models": [],
+
+    # Organize apps in sidebar
+    "order_with_respect_to": [
+        "auth",
+        "auth_app",
+        "cycles",
+        "pregnancy",
+        "pcod",
+        "mental",
+        "fitness",
+        "reports",
+        "schemes",
+        "django_celery_beat",
+    ],
+
+    # Sidebar icons (Font Awesome 5)
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "auth_app.UserProfile": "fas fa-id-card",
+        "cycles.CycleLog": "fas fa-calendar-alt",
+        "pcod.PCODLog": "fas fa-notes-medical",
+        "pregnancy.PregnancyProfile": "fas fa-baby",
+        "fitness.MealLog": "fas fa-utensils",
+        "mental.MoodLog": "fas fa-smile",
+        "reports.HealthReport": "fas fa-file-medical",
+        "schemes.GovernmentScheme": "fas fa-landmark",
+        "django_celery_beat.PeriodicTask": "fas fa-clock",
+        "django_celery_beat.CrontabSchedule": "fas fa-stopwatch",
+        "django_celery_beat.IntervalSchedule": "fas fa-hourglass-half",
+        "django_celery_beat.ClockedSchedule": "fas fa-bell",
+        "django_celery_beat.SolarSchedule": "fas fa-sun",
+    },
+
+    # Default icon for models not specified above
+    "default_icon_parents": "fas fa-folder",
+    "default_icon_children": "fas fa-circle",
+
+    # Custom links in sidebar
+    "custom_links": {
+        "auth_app": [
+            {
+                "name": "Platform Dashboard",
+                "url": "/admin/",
+                "icon": "fas fa-chart-line",
+            },
+        ],
+    },
+
+    # UI Builder (enable for live theme tweaking)
+    "show_ui_builder": True,
+
+    # Custom CSS
+    "custom_css": "admin/css/empowerher-admin.css",
+
+    # Related modal (use popup for FK selects)
+    "related_modal_active": True,
+
+    # Change view config
+    "changeform_format": "horizontal_tabs",
+    "changeform_format_overrides": {
+        "auth.user": "collapsible",
+        "auth.group": "vertical_tabs",
+    },
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": False,
+    "accent": "accent-purple",
+    "navbar": "navbar-purple navbar-dark",
+    "no_navbar_border": True,
+    "navbar_fixed": True,
+    "layout_boxed": False,
+    "footer_fixed": False,
+    "sidebar_fixed": True,
+    "sidebar": "sidebar-dark-purple",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": True,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": False,
+    "theme": "flatly",
+    "dark_mode_theme": "darkly",
+    "button_classes": {
+        "primary": "btn-outline-primary",
+        "secondary": "btn-outline-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success",
+    },
+}

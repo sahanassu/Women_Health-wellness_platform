@@ -111,10 +111,20 @@ export default function Dashboard() {
               <Calendar className="w-6 h-6 text-rose-500" />
             </div>
             <p className="text-3xl font-bold text-rose-600">
-              {dashboardData?.latest_cycle ? 'In 12 days' : 'No data'}
+              {dashboardData?.latest_cycle
+                ? (() => {
+                    const days = dashboardData.latest_cycle.days_until_period
+                    if (days === null || days === undefined) return 'Calculating...'
+                    if (days < 0) return `${Math.abs(days)}d overdue`
+                    if (days === 0) return 'Today'
+                    return `In ${days} days`
+                  })()
+                : 'No data'}
             </p>
             <p className="text-sm text-gray-600 mt-2">
-              {dashboardData?.latest_cycle?.start_date || 'Start logging your periods'}
+              {dashboardData?.latest_cycle?.next_period_date
+                ? new Date(dashboardData.latest_cycle.next_period_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                : 'Start logging your periods'}
             </p>
           </div>
 

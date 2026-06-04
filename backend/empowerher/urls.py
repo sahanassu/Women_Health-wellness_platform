@@ -1,10 +1,13 @@
-from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
+
+from empowerher.admin_dashboard import empowerher_admin
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('', RedirectView.as_view(url='/admin/', permanent=False)),
+    path('admin/', empowerher_admin.urls),
     path('api/auth/', include('apps.auth_app.urls')),
     path('api/cycles/', include('apps.cycles.urls')),
     path('api/pcod/', include('apps.pcod.urls')),
